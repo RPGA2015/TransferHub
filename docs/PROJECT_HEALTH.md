@@ -73,3 +73,106 @@ TransferHub uses Next.js App Router pages with interactive client components for
 ## Release recommendation
 
 **Ready for v0.1.0 prototype release**, provided the manual release checklist is completed before tagging. The repository is suitable for a clearly labeled, non-transactional demonstration: automated validation passes, data is explicitly fictional, and production limitations are prominent. It is not ready for public data collection, live quotes, provider claims, or transfer initiation.
+
+---
+
+## Engineering diagnostic closeout — 2026-11-29
+
+### Scope and purpose
+
+Phase 6O.23 — Corridor expansion, personal workspace,
+interaction validation, and local build verification.
+
+This assessment supplements the original 2026-07-27
+project health review without replacing its historical findings.
+
+### Corridor coverage
+
+- 25 illustrative corridors displayed in the marketplace.
+- Domestic and international corridor comparisons validated
+  through manual browser testing.
+- Corridor search and filtering verified.
+- Corridor comparison navigation verified.
+- Illustrative provider offers and payout methods displayed.
+- Fictional-data disclosures remain visible.
+
+### Personal workspace validation
+
+The following manual browser diagnostics passed:
+
+- Add and remove favorite corridors.
+- Pin and unpin favorite corridors.
+- Prevent pinning corridors that are not favorites.
+- Favorites-only filtering.
+- Favorites-first sorting.
+- Pinned-first sorting.
+- Clear active browsing controls.
+- Synchronization of favorite and pinned states across
+  tested corridor sections.
+- Recently viewed corridor tracking.
+- Most recently selected corridor displayed first.
+- Maximum of six recently viewed corridors.
+- Removal of the oldest entry when the history limit is exceeded.
+- Revisited corridors move to the first position without duplication.
+- Clear recently viewed corridors.
+- Preserve favorites and pinned corridors when clearing recent history.
+- Repopulate recent history after clearing.
+
+Personal workspace preferences remain browser-local.
+Cross-device synchronization is not represented as available.
+
+### Technical validation
+
+- TypeScript validation: PASS.
+  Command: `npx.cmd tsc --noEmit`
+- Local production build: PASS with temporary build configuration.
+  Command: `npm.cmd run build`
+- Static page generation: 24 of 24 completed.
+- English, Haitian Creole, French, and Spanish routes
+  included in the successful build.
+- Git working tree was clean before this documentation update.
+- Local main branch reported alignment with origin/main.
+
+### Build environment observation
+
+The initial local production build failed because the Resend
+API key was unavailable in the local environment.
+
+The build subsequently completed using temporary configuration.
+The temporary RESEND_API_KEY environment variable was confirmed
+absent after validation.
+
+Successful compilation does not establish live email delivery,
+database connectivity, or production API readiness.
+
+### Safety and release boundaries
+
+- All corridor offers remain illustrative and non-transactional.
+- No live provider quotes or commercial provider availability
+  are established by this diagnostic.
+- No production credentials are included in this record.
+- No live waitlist submissions or recovery operations
+  were authorized as part of this diagnostic.
+- No public launch or production deployment is authorized
+  by this closeout.
+- Existing security, privacy, compliance, and governance
+  requirements remain applicable.
+
+### Diagnostic conclusion
+
+Status: PASS — scoped prototype diagnostics completed.
+
+The tested corridor marketplace and personal workspace
+behaviors are functioning as expected.
+
+No unresolved functional blocker was identified within the
+completed manual diagnostic scope.
+
+This closeout does not replace comprehensive automated testing,
+production security assessment, or formal release authorization.
+
+Completed diagnostics should not be repeated without a relevant
+code change, regression concern, or new validation requirement.
+
+Together, we're building TransferHub with care, discipline,
+and a clear vision.
