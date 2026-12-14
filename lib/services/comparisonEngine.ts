@@ -75,7 +75,12 @@ export function enrichProviderResult(amount: number, offer: ProviderOffer): Prov
 }
 
 export function filterProviderResults(providers: readonly ProviderResult[], payoutFilter: PayoutFilter): ProviderResult[] {
-  return providers.filter((provider) => payoutFilter === "all" || provider.payoutMethod === payoutFilter);
+  return providers.filter(
+    (provider) =>
+      provider.recipientAmount >= 0.005 &&
+      (payoutFilter === "all" ||
+        provider.payoutMethod === payoutFilter)
+  );
 }
 
 const byRecipient = (a: ProviderResult, b: ProviderResult) => b.recipientAmount - a.recipientAmount;

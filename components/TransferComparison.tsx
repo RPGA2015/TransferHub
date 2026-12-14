@@ -50,6 +50,15 @@ export default function TransferComparison({ locale, dictionary, initialCorridor
   const reverseCorridorAvailable = isCorridorAvailable(toCountry, fromCountry);
   const comparisonResult = useMemo(() => compareTransfers({ ...comparison, sortBy, payoutFilter }), [comparison, payoutFilter, sortBy]);
   const { corridor, providers: visibleProviders, visibleResultCount } = comparisonResult;
+  const eligibleResultCount = useMemo(
+  () =>
+    compareTransfers({
+      ...comparison,
+      sortBy,
+      payoutFilter: "all",
+    }).visibleResultCount,
+  [comparison, sortBy]
+);
   const currentSelectedProvider = selectedProvider
     ? visibleProviders.find((provider) => provider.providerId === selectedProvider.providerId) ?? null
     : null;
@@ -134,7 +143,7 @@ export default function TransferComparison({ locale, dictionary, initialCorridor
 
       <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white shadow-2xl shadow-slate-950/30">        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-500"/>{copy.preview}</div><h2 className="mt-2 text-lg font-bold text-slate-900">{getCountryLabel(comparison.fromCountry, locale)} <span className="mx-1 text-slate-300">→</span> {getCountryLabel(comparison.toCountry, locale)}</h2></div><div className="rounded-xl bg-slate-50 px-4 py-2.5 text-left sm:text-right"><p className="text-xs text-slate-500">{copy.youSend}</p><p className="text-xl font-bold text-slate-950 sm:text-lg">{corridor ? formatCurrency(comparison.amount, corridor.sendCurrency, 2, locale) : comparison.amount} <span className="text-xs font-semibold text-slate-400">{corridor?.sendCurrency}</span></p></div></div>
         <div className="border-b border-amber-100 bg-amber-50 px-5 py-2.5 text-center text-[11px] font-bold leading-5 text-amber-900">{copy.sampleBanner}</div>
-        {isLoading ? <LoadingState dictionary={dictionary} /> : corridor ? <Results locale={locale} dictionary={dictionary} corridor={corridor} providers={visibleProviders} visibleResultCount={visibleResultCount} sortBy={sortBy} payoutFilter={payoutFilter} onSortChange={setSortBy} onFilterChange={handleFilterChange} onSelect={(provider) => { setSelectedProvider(provider); setDetailsStatus(translate(copy.detailsOpened, { provider: provider.providerName })); }} selectedProvider={selectedProvider} buttonRefs={detailButtons} /> : <EmptyState dictionary={dictionary} />}
+        {isLoading ? <LoadingState dictionary={dictionary} /> : corridor ? <Results locale={locale} dictionary={dictionary} corridor={corridor} providers={visibleProviders} visibleResultCount={visibleResultCount} eligibleResultCount={eligibleResultCount} sortBy={sortBy} payoutFilter={payoutFilter} onSortChange={setSortBy} onFilterChange={handleFilterChange} onSelect={(provider) => { setSelectedProvider(provider); setDetailsStatus(translate(copy.detailsOpened, { provider: provider.providerName })); }} selectedProvider={selectedProvider} buttonRefs={detailButtons} /> : <EmptyState dictionary={dictionary} />}
         {corridor && currentSelectedProvider && <ProviderDetails locale={locale} dictionary={dictionary} provider={currentSelectedProvider} fromCountry={comparison.fromCountry} toCountry={comparison.toCountry} sendAmount={comparison.amount} sendCurrency={corridor.sendCurrency} receiveCurrency={corridor.receiveCurrency} visibleResultCount={visibleResultCount} firstVisibleRecipientAmount={visibleProviders[0]?.recipientAmount ?? currentSelectedProvider.recipientAmount} onClose={closeDetails} />}
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{detailsStatus}</p>
         <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-xs leading-5 text-slate-600 sm:px-6"><div className="flex items-center justify-between gap-4"><span>{dictionary.common.sampleScenario}</span><span className="font-semibold text-blue-700">{dictionary.common.fictionalProviders}</span></div><p className="mt-3 border-t border-slate-200 pt-3">{dictionary.common.actualValuesMayDiffer}</p></div>
@@ -143,9 +152,9 @@ export default function TransferComparison({ locale, dictionary, initialCorridor
   );
 }
 
-type ResultsProps = { locale: Locale; dictionary: Dictionary; corridor: Corridor; providers: readonly ProviderResult[]; visibleResultCount: number; sortBy: SortOption; payoutFilter: PayoutFilter; onSortChange: (value: SortOption) => void; onFilterChange: (value: PayoutFilter) => void; onSelect: (provider: ProviderResult) => void; selectedProvider: ProviderResult | null; buttonRefs: Map<ProviderResult["providerId"], HTMLButtonElement> };
+type ResultsProps = { locale: Locale; dictionary: Dictionary; corridor: Corridor; providers: readonly ProviderResult[]; visibleResultCount: number; eligibleResultCount: number; sortBy: SortOption; payoutFilter: PayoutFilter; onSortChange: (value: SortOption) => void; onFilterChange: (value: PayoutFilter) => void; onSelect: (provider: ProviderResult) => void; selectedProvider: ProviderResult | null; buttonRefs: Map<ProviderResult["providerId"], HTMLButtonElement> };
 
-function Results({ locale, dictionary, corridor, providers, visibleResultCount, sortBy, payoutFilter, onSortChange, onFilterChange, onSelect, selectedProvider, buttonRefs }: ResultsProps) {
+function Results({ locale, dictionary, corridor,providers, visibleResultCount, eligibleResultCount, sortBy, payoutFilter, onSortChange, onFilterChange, onSelect, selectedProvider, buttonRefs }: ResultsProps) {
   const copy = dictionary.comparison;
   const recipientAmounts = providers.map((provider) => provider.recipientAmount);
   const summary = visibleResultCount > 0
@@ -154,7 +163,20 @@ function Results({ locale, dictionary, corridor, providers, visibleResultCount, 
   return <><div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
 <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold leading-5 text-slate-600" aria-live="polite">{summary}</p>
     <ComparisonControls dictionary={dictionary} sortBy={sortBy} payoutFilter={payoutFilter} onSortChange={onSortChange} onFilterChange={onFilterChange} />
-    </div>{providers.length === 0 ? <FilterEmptyState dictionary={dictionary} onClear={() => onFilterChange("all")} /> : <>
+    </div>{providers.length === 0 ? (
+  eligibleResultCount === 0 ? (
+    <div className="grid min-h-64 place-items-center p-8 text-center">
+      <h3 className="font-bold text-slate-900">
+        {dictionary.comparison.noEligibleResults}
+      </h3>
+    </div>
+  ) : (
+    <FilterEmptyState
+      dictionary={dictionary}
+      onClear={() => onFilterChange("all")}
+    />
+  )
+) : <>
     <div className="hidden grid-cols-[1.15fr_.55fr_.8fr_.75fr_.8fr_.9fr_auto] gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3 text-[9px] font-bold uppercase tracking-wider text-slate-600 sm:grid">
     <span>{copy.provider}</span><span>{copy.fee}</span><span>{copy.rate}</span><span>{copy.delivery}</span><span>{copy.payout}</span><span className="text-right">{copy.recipientGets}</span>
    <span className="sr-only">{copy.actions}</span></div><div className="grid gap-3 bg-slate-50/60 p-3 sm:block sm:divide-y sm:divide-slate-100 sm:bg-white sm:p-0">{providers.map((provider) => { const isSelected = selectedProvider?.providerId === provider.providerId; return <article key={provider.providerId} className={`grid gap-5 rounded-2xl border p-4 transition xl:grid-cols-[1.15fr_.55fr_.8fr_.75fr_.8fr_.9fr_auto] sm:items-center sm:rounded-none sm:border-x-0 sm:border-b-0 sm:px-5 sm:py-4 ${isSelected ? "border-blue-300 bg-blue-50 shadow-sm sm:border-l-4 sm:border-l-blue-600" : "border-slate-200 bg-white hover:border-blue-200 hover:shadow-sm sm:border-transparent sm:hover:bg-slate-50"}`}><div className="flex min-w-0 items-center gap-3"><span className={`provider-dot provider-dot-${provider.accent}`} aria-hidden="true">{provider.initials}</span><span className="min-w-0"><strong className="block text-base text-slate-900 sm:text-sm">{provider.providerName}</strong>
