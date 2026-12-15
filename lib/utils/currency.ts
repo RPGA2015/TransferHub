@@ -13,7 +13,7 @@ export function formatCurrency(value: number, currency: CurrencyCode, maximumFra
 
 export function formatExchangeRate(rate: number, sendingCurrency: CurrencyCode, receivingCurrency: CurrencyCode, locale: Locale = "en"): string {
   const safeRate = Number.isFinite(rate) ? rate : 0;
-  return `1 ${sendingCurrency} = ${safeRate.toLocaleString(safeLocale(locale), { maximumFractionDigits: 2 })} ${receivingCurrency}`;
+  return `1 ${sendingCurrency} = ${safeRate.toLocaleString(safeLocale(locale), { maximumFractionDigits: 6 })} ${receivingCurrency}`;
 }
 
 export function formatRecipientAmount(value: number, currency: CurrencyCode, locale: Locale = "en"): string {
