@@ -1,24 +1,25 @@
 "use client";
-
 import { useState } from "react";
-
 export default function LockTransferHubButton() {
   const [locking, setLocking] = useState(false);
-
-  async function handleLock() {
-    setLocking(true);
-
-    try {
-      await fetch("/api/access", {
-        method: "DELETE",
-      });
-
-      window.location.href = "/access";
-    } finally {
-      setLocking(false);
+async function handleLock() {
+  setLocking(true);
+  try {
+    const response = await fetch("/api/access", {
+      method: "DELETE",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      throw new Error("Unable to lock TransferHub.");
     }
+    window.location.replace("/access");
+  } catch {
+    window.alert("Unable to lock TransferHub. Please try again.");
+  } finally {
+    setLocking(false);
   }
-
+}
   return (
     <button
       type="button"
