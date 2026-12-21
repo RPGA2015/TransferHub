@@ -5,14 +5,22 @@ export default function LockTransferHubButton() {
 async function handleLock() {
   setLocking(true);
   try {
-    const response = await fetch("/api/access", {
-      method: "DELETE",
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      throw new Error("Unable to lock TransferHub.");
-    }
+  const response = await fetch("/api/access", {
+  method: "DELETE",
+  credentials: "same-origin",
+  cache: "no-store",
+  redirect: "error",
+});
+
+if (!response.ok || response.redirected) {
+  throw new Error("Unable to lock TransferHub.");
+}
+
+const result = await response.json();
+
+if (result?.success !== true) {
+  throw new Error("Unable to confirm TransferHub session revocation.");
+}
     window.location.replace("/access");
   } catch {
     window.alert("Unable to lock TransferHub. Please try again.");
