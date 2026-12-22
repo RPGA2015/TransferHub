@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
@@ -89,7 +90,15 @@ const submittedCode =
     ? body.code.trim()
     : "";
 
-if (submittedCode !== expectedCode) {
+  const submittedHash = createHash("sha256")
+    .update(submittedCode, "utf8")
+    .digest();
+
+  const expectedHash = createHash("sha256")
+    .update(expectedCode, "utf8")
+    .digest();
+
+  if (!timingSafeEqual(submittedHash, expectedHash)) {
   return NextResponse.json(
     { error: "Incorrect access code." },
     { status: 401 }
