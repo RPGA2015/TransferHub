@@ -3,19 +3,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { getRedisPrefix } from "../../../lib/redis-namespace";
 import { Resend } from "resend";
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 const resend = new Resend(process.env.RESEND_API_KEY);
+const WAITLIST_PREFIX = getRedisPrefix("waitlist");
+
 const ratelimit =
-  redisUrl && redisToken
+  redisUrl && redisToken && WAITLIST_PREFIX !== null
     ? new Ratelimit({
         redis: new Redis({
           url: redisUrl,
           token: redisToken,
         }),
         limiter: Ratelimit.slidingWindow(5, "10 m"),
-        prefix: "transferhub:waitlist",
+        prefix: WAITLIST_PREFIX,
       })
     : null;
     export async function POST(request: NextRequest) {
