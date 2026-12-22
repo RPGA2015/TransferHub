@@ -40,7 +40,14 @@ const hasValidAccess =
   accessUrl.pathname = "/access";
   accessUrl.search = "";
 
-  return NextResponse.redirect(accessUrl);
+   const response = NextResponse.redirect(accessUrl);
+
+  response.headers.set(
+    "Cache-Control",
+    "private, no-store, max-age=0, must-revalidate"
+  );
+
+  return response;
 }
 
 export const config = {
