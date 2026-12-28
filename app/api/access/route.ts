@@ -28,17 +28,22 @@ const accessRatelimit =
       })
     : null;
 
+function noStoreJson(body: unknown, init?: ResponseInit) {
+  const response = NextResponse.json(body, init);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
 export async function POST(request: Request) {
   const expectedCode = process.env.TRANSFERHUB_ACCESS_CODE;
 
   if (!expectedCode) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Private access is not configured." },
       { status: 500 },
     );
   }
 if (!accessRatelimit) {
-  return NextResponse.json(
+  return noStoreJson(
     { error: "Private access is temporarily unavailable." },
     { status: 503 }
   );
@@ -48,20 +53,20 @@ try {
   const result = await accessRatelimit.limit("unlock");
 
   if (result.reason === "timeout") {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Private access is temporarily unavailable." },
       { status: 503 }
     );
   }
 
   if (!result.success) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Too many access attempts. Please try again later." },
       { status: 429 }
     );
   }
 } catch {
-  return NextResponse.json(
+  return noStoreJson(
     { error: "Private access is temporarily unavailable." },
     { status: 503 }
   );
@@ -72,14 +77,14 @@ let body: unknown;
 try {
   body = await request.json();
 } catch {
-  return NextResponse.json(
+  return noStoreJson(
     { error: "Invalid JSON request body." },
     { status: 400 }
   );
 }
 
 if (!body || typeof body !== "object" || Array.isArray(body)) {
-  return NextResponse.json(
+  return noStoreJson(
     { error: "Invalid request." },
     { status: 400 }
   );
@@ -99,7 +104,7 @@ const submittedCode =
     .digest();
 
   if (!timingSafeEqual(submittedHash, expectedHash)) {
-  return NextResponse.json(
+  return noStoreJson(
     { error: "Incorrect access code." },
     { status: 401 }
   );
@@ -115,19 +120,19 @@ try {
   const registered = await registerAccessSession(accessToken);
 
   if (!registered) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Private access is temporarily unavailable." },
       { status: 503 }
     );
   }
 } catch {
-  return NextResponse.json(
+  return noStoreJson(
     { error: "Private access is temporarily unavailable." },
     { status: 503 }
   );
 }
 
-  const response = NextResponse.json({ success: true });
+  const response = noStoreJson({ success: true });
 response.cookies.set(PRIVATE_ACCESS_COOKIE, accessToken, {
   httpOnly: true,
   sameSite: "strict",
@@ -149,13 +154,13 @@ export async function DELETE() {
   const revoked = await revokeAccessSession(accessToken);
 
   if (!revoked) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Unable to revoke access session. Please try again." },
       { status: 503 }
     );
   }
 
-  const response = NextResponse.json({ success: true });
+  const response = noStoreJson({ success: true });
 
   response.cookies.delete(PRIVATE_ACCESS_COOKIE);
 
