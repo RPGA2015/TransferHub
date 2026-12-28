@@ -1,0 +1,45 @@
+name: TransferHub Security Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  session-revocation-security:
+    name: Session Revocation Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify test syntax
+        run: node --check tests/private-access-session.test.mjs
+
+      - name: Verify test lint
+        run: npx --no-install eslint tests/private-access-session.test.mjs
+
+      - name: Run automated security tests
+        run: node --test tests/private-access-session.test.mjs
+
+      - name: Verify TypeScript
+        run: npx --no-install tsc --noEmit

@@ -1,3 +1,8 @@
+import { cookies } from "next/headers";
+import {
+  PRIVATE_ACCESS_COOKIE,
+  isAccessSessionActive,
+} from "@/lib/private-access-session";
 import Link from "next/link";
 import LanguageSwitcher from "@/components/LanguageSwitcher";import LockTransferHubButton from "@/components/LockTransferHubButton";
 import type { Locale } from "@/lib/i18n/config";
@@ -7,9 +12,17 @@ function LogoMark() {
   return <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-emerald-300" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8h13m-4-4 4 4-4 4M19 16H6m4 4-4-4 4-4" /></svg></span>;
 }
 
-export default function SiteHeader({ locale, dictionary, currentPage = "home" }: { locale: Locale; dictionary: Dictionary; currentPage?: "home" | "marketplace" | "workspace" }) {
+export default async function SiteHeader({ locale, dictionary, currentPage = "home" }: { locale: Locale; dictionary: Dictionary; currentPage?: "home" | "marketplace" | "workspace" }) {
  const privateAccessEnabled =
   process.env.TRANSFERHUB_PRIVATE_ACCESS_ENABLED === "true";
+
+const cookieStore = await cookies();
+
+const hasPrivateAccess =
+  privateAccessEnabled &&
+  (await isAccessSessionActive(
+    cookieStore.get(PRIVATE_ACCESS_COOKIE)?.value
+  ));
    const sectionLinks = [[dictionary.navigation.home, "home"], [dictionary.navigation.features, "features"], [dictionary.navigation.howItWorks, "how-it-works"], [dictionary.navigation.about, "about"], [dictionary.navigation.faq, "faq"]] as const;
   const sectionHref = (section: string) => currentPage === "home" ? `#${section}` : `/${locale}/#${section}`;
   return (
@@ -23,7 +36,7 @@ export default function SiteHeader({ locale, dictionary, currentPage = "home" }:
         </div>
         <div className="hidden items-center gap-3 xl:flex">
   <LanguageSwitcher locale={locale} label={dictionary.common.chooseLanguage} dark />
-  {privateAccessEnabled ? <LockTransferHubButton /> : null}
+  {hasPrivateAccess ? <LockTransferHubButton /> : null}
   <span className="cursor-not-allowed text-sm font-semibold text-slate-400" aria-disabled="true">{dictionary.navigation.signIn} <span className="sr-only">{dictionary.navigation.comingSoon}</span></span><Link href={`/${locale}/waitlist`} className="rounded-xl bg-white px-4 py-3 text-sm font-bold text-blue-700 shadow-lg shadow-blue-950/10 transition hover:bg-blue-50">{dictionary.navigation.joinWaitlist}</Link></div>
         <details className="group relative lg:hidden">
           <summary className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-xl border border-white/15 text-white [&::-webkit-details-marker]:hidden" aria-label={dictionary.navigation.menu}><svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
@@ -37,7 +50,7 @@ export default function SiteHeader({ locale, dictionary, currentPage = "home" }:
     label={dictionary.common.chooseLanguage}
   />
   <div className="mt-3">
-    {privateAccessEnabled ? <LockTransferHubButton /> : null}
+    {hasPrivateAccess ? <LockTransferHubButton /> : null}
   </div>
 </div>
 

@@ -1,3 +1,4 @@
+import PrivateAccessHistoryGuard from "@/components/PrivateAccessHistoryGuard";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Geist } from "next/font/google";
@@ -12,16 +13,13 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
-
 export function generateStaticParams() { return locales.map((lang) => ({ lang })); }
-
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const dictionary = getDictionary(lang);
   return { title: dictionary.metadata.homeTitle, description: dictionary.metadata.homeDescription };
 }
-
 export default async function RootLayout({
   children,
   params,
@@ -41,7 +39,10 @@ export default async function RootLayout({
      data-data-source-live={dataSourceMetadata.isLive}
       className={`${geistSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full font-sans">{children}</body>
+  <body className="min-h-full font-sans">
+  <PrivateAccessHistoryGuard />
+  {children}
+</body>
     </html>
   );
 }
